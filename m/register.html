@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#050a24">
+<title>Event registration · MRIDANG 2026-27</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="app">
+<nav id="nav" class="scrolled"><div class="nav-in"><a href="index.html" class="logo">MRIDANG<small>BEYOND THE BEAT</small></a></div></nav>
+
+<main class="page">
+  <span class="eyebrow">Registration</span>
+  <h1 class="title disp">Register for <span class="grad">Mridang.</span></h1>
+  <p class="lede">Fill your details, pick your events, pay and get your entry pass.</p>
+  <p style="margin:-6px 0 18px;font-size:14px;color:var(--mute)">Already registered? <a href="mypass.html" style="color:var(--gold);font-weight:700">Get my pass →</a></p>
+  <form id="form" class="glass block" novalidate>
+    <h3>01 · Your details</h3>
+    <div class="fgrid"><label class="field"><span>Full name *</span><input type="text" name="name" autocomplete="name" placeholder="Enter your full name" autocapitalize="words" spellcheck="false"></label><label class="field"><span>Username (CC code) *</span><input type="text" name="cc" placeholder="Your CC code" autocapitalize="none" spellcheck="false"></label><label class="field"><span>Mobile number *</span><input type="tel" name="phone" placeholder="10-digit mobile number" autocomplete="tel-national" inputmode="numeric" maxlength="10"></label><label class="field"><span>Gmail ID * (your entry pass is saved to it)</span><input type="email" name="email" placeholder="yourname@gmail.com" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false"></label><label class="field"><span>College name *</span><input type="text" name="college" autocomplete="organization" placeholder="Enter your college name" autocapitalize="words" spellcheck="false"></label></div>
+    <label class="field filef"><span>College ID card photo * (compulsory)</span><input type="file" id="idcard" accept="image/*"></label>
+    <img id="id-prv" alt="" class="hidden" style="max-width:100%;max-height:200px;border-radius:12px;margin-top:12px">
+    <h3 class="h2gap">02 · Choose your events</h3>
+    <p style="color:var(--mute);font-size:14px">Select every event you want to join. The fee updates live.</p>
+    <div id="groups"></div>
+    <div class="notice" style="margin-top:26px"><b style="color:var(--pink)">⚠ IMPORTANT</b><br>Be present at the venue one hour before your event. Bring your college ID card and fee receipt. Entry is not valid without them.</div>
+    <div class="total"><div><span>Total registration fee</span><span id="t-sub">No events selected yet</span></div><b id="t-amt">₹0</b></div>
+    <div class="glass pay">
+      <h3>03 · Scan to pay</h3>
+      <img class="qr" src="images/qr-code.jpg" onerror="this.onerror=null;this.src='images/qr-code.svg'" alt="Payment QR code">
+      <p style="font-size:13px;margin:0 0 10px;color:#fff"><b>M/S. Reena Mehta College</b> (ICICI Bank)<br>UPI ID: <b style="color:var(--gold);user-select:all">9819537727.eazypay@icici</b></p>
+      <p style="font-size:13px;color:var(--mute)">Pay the total amount using any UPI app, then enter the UTR number and upload the payment screenshot below.</p>
+      <label class="field" style="display:block;text-align:left;margin-top:12px"><span>UTR number * (12 digits, e.g. xxxxxxxxxxxx)</span><input type="text" name="utr" id="utr" inputmode="numeric" placeholder="Enter UTR number" autocomplete="off" spellcheck="false"></label>
+      <details class="utr-help" style="text-align:left;margin-top:8px;font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#ffffff08">
+        <summary style="cursor:pointer;color:var(--gold);font-weight:700">What is a UTR number?</summary>
+        <p style="margin:10px 0 6px"><b>UTR = Unique Transaction Reference.</b> Every UPI payment gets one 12-digit number. It proves your payment, so we can match it with your registration.</p>
+        <p style="margin:0 0 6px"><b>Example:</b> <code style="background:#ffffff14;padding:2px 8px;border-radius:6px;color:#fff;letter-spacing:.08em">xxxxxxxxxxxx</code> (always 12 digits, only numbers)</p>
+        <p style="margin:0 0 4px"><b>Where to find it:</b> after paying, open the payment in your app and tap <i>Transaction details</i>.</p>
+        <ul style="margin:0 0 6px;padding-left:18px">
+          <li>Google Pay: <i>UPI transaction ID</i></li>
+          <li>PhonePe: <i>UTR</i></li>
+          <li>Paytm: <i>UPI Ref No.</i></li>
+          <li>Other apps: <i>UPI Ref ID / Reference No.</i></li>
+        </ul>
+        <img src="images/utr-guide.jpg" alt="Where to find the UTR number in your payment app" style="width:100%;border-radius:12px;margin:10px 0">
+        <p style="margin:0">Do not enter the long Google transaction ID (starts with CICA...) or your mobile number. Only the 12-digit number.</p>
+      </details>
+      <label class="field filef" style="text-align:left"><span>Payment screenshot * (compulsory)</span><input type="file" id="pay" accept="image/*"></label>
+      <img id="pay-prv" alt="" class="hidden" style="max-width:100%;max-height:200px;border-radius:12px;margin-top:12px">
+    </div>
+    
+    
+    
+    <div class="err" id="err"></div>
+    <button type="submit" class="btn b1 confirm" id="go">CONFIRM REGISTRATION</button>
+  </form>
+  <div id="done" class="hidden" style="max-width:480px;margin:auto">
+    <div class="glass ticket">
+      <h3 class="disp">MRIDANG 2026-27</h3><small style="letter-spacing:.3em;color:var(--mute);font-size:11px">ENTRY PASS · REGISTRATION CONFIRMED</small><br>
+      <img id="p-qr" class="qrc" alt="Entry QR">
+      <p style="font-size:11px;color:var(--mute);letter-spacing:.16em;margin-bottom:12px">SHOW THIS QR AT THE ENTRY DESK · TAKE A SCREENSHOT</p>
+      <div class="notice" id="p-note" style="margin:0 0 14px;text-align:left"><b style="color:var(--gold)">✓ PASS SAVED TO YOUR GMAIL</b><br><span id="p-mail"></span> Forgot to take a screenshot? No problem: open <a href="mypass.html" style="color:var(--gold);font-weight:700">Get my pass</a> and enter your Gmail + mobile number to see this QR again.</div>
+      <div class="row" style="border:0;padding:0;margin-bottom:12px;display:block"><button type="button" class="btn b2 sm" id="p-save" style="width:100%">Save QR image</button></div>
+      <div class="row"><span>Name</span><strong id="p-name"></strong></div>
+      <div class="row"><span>Username</span><strong id="p-cc"></strong></div>
+            <div class="row"><span>Events</span><strong id="p-ev" style="text-align:right"></strong></div>
+      <div class="row"><span>Total fee</span><strong id="p-fee" style="color:var(--gold)"></strong></div>
+      <div class="row"><span>Dates</span><strong>07 &amp; 08 Jan 2027</strong></div>
+      <div style="margin-top:20px;display:grid;gap:10px"><a class="btn b2" href="register.html">Register another participant</a><a class="btn b2" href="index.html">Back to home</a></div>
+    </div>
+  </div>
+</main>
+<script src="events-data.js"></script>
+<script src="config.js"></script>
+<script src="site.js"></script>
+<script src="register.js"></script>
+</body></html>

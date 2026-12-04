@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Event Details · MRIDANG 2026-27</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="app">
+<nav id="nav" class="scrolled"><div class="nav-in"><a href="index.html" class="logo">MRIDANG<small>BEYOND THE BEAT</small></a>
+<button id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+<div class="links" id="links"><a class="l" href="index.html">Home</a><a class="l" href="events.html">Events</a><a class="l" href="index.html#committee">Team</a><a class="l" href="register.html">Registration</a><div class="nav-auth" id="nav-auth"></div></div></div></nav>
+<div class="backdrop" id="bd"></div>
+<main class="page" id="ev"></main>
+<script src="events-data.js"></script>
+<script src="config.js"></script>
+<script src="site.js"></script>
+<script>
+var E=MR_EVENTS,C=MR_CATS,k=new URLSearchParams(location.search).get('event'),e=E.filter(function(x){return x.key===k})[0]||E[0],c=C[e.cat];
+document.title=e.title+' · MRIDANG 2026-27';
+var rules=e.rules.map(function(r){return r.slice(0,2)=='##'?'<li class="rh">'+r.slice(2)+'</li>':'<li>'+r+'</li>'}).join('');
+document.getElementById('ev').innerHTML=
+ '<span class="eyebrow">// '+c.icon+' '+c.name.toUpperCase()+'</span><h1 class="title disp">'+e.title+'</h1>'+
+ (e.sub?'<p style="color:var(--vio);font-weight:600;margin-top:6px">'+e.sub+'</p>':'')+
+ '<p class="lede" style="color:var(--gold);font-style:italic">&ldquo;'+e.tag+'&rdquo;</p>'+
+ '<div class="glass block"><h3>Event Stats</h3><div class="stats">'+
+  [['Registration fee',e.fee?'₹'+e.fee:'—'],['Duration',e.duration||'—'],['Team size',e.team||'—'],['Max entries / college',e.max||'—']].map(function(s){return '<div class="chip"><small>'+s[0]+'</small><b>'+s[1]+'</b></div>'}).join('')+'</div></div>'+
+ '<div class="glass block"><h3>Rules &amp; Guidelines</h3><ul class="rules">'+rules+'</ul></div>'+
+ '<div class="glass block"><h3>General Rules</h3><ul class="rules"><li>A valid college ID card and fee receipt are compulsory.</li><li>Participants must be present one hour before the competition.</li><li>Obscenity, vulgarity, misbehaviour or slang language will not be tolerated.</li><li>Cheating leads to immediate disqualification.</li><li>No controversial, religious or political comments.</li><li>Participants must not reveal their name or college name during the event.</li><li>The committee\'s decision is final and binding.</li></ul></div>'+
+ '<div style="margin-top:34px;display:flex;gap:14px;flex-wrap:wrap"><a class="btn b1" id="regbtn" href="register.html?event='+e.key+'">REGISTER FOR THIS EVENT</a><a class="btn b2" href="index.html#events">EXPLORE OTHER EVENTS</a></div>';
+
+(function(){var u=(window.MR_CONFIG||{}).SCRIPT_URL;if(!u)return;
+fetch(u+'?action=slots').then(function(r){return r.json()}).then(function(j){var s=j&&j.ok&&j.slots&&j.slots[e.title],b=document.getElementById('regbtn');
+ if(s&&s.full&&b){b.textContent='SLOTS FULL';b.removeAttribute('href');b.className='btn b2 disabled'}}).catch(function(){})})();
+</script>
+</body>
+</html>
