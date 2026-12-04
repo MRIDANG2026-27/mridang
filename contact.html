@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MRIDANG 2026-27</title>
+<script>(function(){
+var u=navigator.userAgent,q=location.search,o=/[?&]site=(m|d)\b/.exec(q),mob;
+if(o)mob=o[1]==='m';
+else mob=(navigator.userAgentData&&navigator.userAgentData.mobile)||/Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)||Math.min(window.innerWidth,screen.width)<=820;
+var pages=['index','events','event-detail','register','mypass','admin','contact','team'];
+var p=location.pathname,seg=p.split('/').pop(),name=seg.replace(/\.html?$/,''),dir,f;
+if(pages.indexOf(name)>-1){dir=p.slice(0,p.length-seg.length);f=name}
+else{dir=p.slice(-1)==='/'?p:p+'/';f='index'}
+var h=location.hash;
+if(!mob&&f==='contact'){f='index';h='#contact'}
+else if(!mob&&f==='team'){f='index';h='#committee'}
+window.__dir=dir;
+location.replace(dir+(mob?'m/':'d/')+f+'.html'+q+h);
+})()</script>
+<noscript><meta http-equiv="refresh" content="0;url=d/index.html"></noscript></head>
+<body style="background:#050a24;color:#fff;font-family:sans-serif;text-align:center;padding:40px">Loading Mridang...<br><br><a id="lm" href="m/index.html" style="color:#ffd88a">Mobile site</a> &middot; <a id="ld" href="d/index.html" style="color:#ffd88a">Desktop site</a>
+<script>(function(){var d=window.__dir||'/';document.getElementById('lm').href=d+'m/index.html';document.getElementById('ld').href=d+'d/index.html'})()</script></body></html>
