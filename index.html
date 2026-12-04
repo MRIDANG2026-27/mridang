@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MRIDANG 2026-27</title>
+<script>(function(){
+var u=navigator.userAgent,q=location.search,o=/[?&]site=(m|d)\b/.exec(q),mob;
+if(o)mob=o[1]==='m';
+else{
+var ud=navigator.userAgentData,iw=window.innerWidth||9999;
+mob=(ud&&ud.mobile===true)||/Android|iPhone|iPad|iPod|IEMobile|Opera Mini|FBAN|FBAV|Instagram|Line\//i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)||iw<=640;
+}
+var pages=['index','events','event-detail','register','mypass','admin','contact','team'];
+var p=location.pathname,seg=p.split('/').pop(),name=seg.replace(/\.html?$/,''),dir,f;
+if(pages.indexOf(name)>-1){dir=p.slice(0,p.length-seg.length);f=name}
+else{dir=p.slice(-1)==='/'?p:p+'/';f='index'}
+var h=location.hash;
+if(!mob&&f==='contact'){f='index';h='#contact'}
+else if(!mob&&f==='team'){f='index';h='#committee'}
+window.__dir=dir;
+location.replace(dir+(mob?'m/':'d/')+f+'.html'+q+h);
+})()</script>
+<noscript><meta http-equiv="refresh" content="0;url=d/index.html"></noscript></head>
+<body style="margin:0;background:#050a24;color:#fff;font-family:sans-serif;text-align:center">
+<div id="fb" style="display:none;padding:40px">Taking you to the site...<br><br><a id="lm" href="m/index.html" style="color:#ffd88a">Open site</a></div>
+<script>(function(){var d=window.__dir||'/';document.getElementById('lm').href=d+'m/index.html';setTimeout(function(){document.getElementById('fb').style.display='block'},4000)})()</script></body></html>

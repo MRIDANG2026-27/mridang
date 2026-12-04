@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin · MRIDANG</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+<main class="page" id="app" style="padding-top:50px">
+  <span class="eyebrow">// STAFF ONLY</span>
+  <h1 class="title disp">ENTRY <span class="grad">DESK</span></h1>
+  <div style="display:flex;gap:10px;margin:6px 0 16px;flex-wrap:wrap"><button class="btn b1 sm" id="tab1">SCANNER</button><button class="btn b2 sm" id="tab3">SLOTS</button><button class="btn b2 sm" id="tab2">NUCLEAR BOMB</button></div>
+  <div class="glass block"><h3>Live registrations</h3><div class="total" style="margin:0"><div><span>Total so far</span></div><b id="count">--</b></div>
+    <button class="btn b2" id="refresh" style="margin-top:14px">REFRESH</button></div>
+  <div class="glass block" id="sec-scan"><h3>QR scanner</h3><div id="reader" style="width:100%;border-radius:12px;overflow:hidden"></div>
+    <div id="res" class="hidden" style="margin-top:16px"></div>
+    <button class="btn b1 hidden" id="again" style="margin-top:16px">SCAN NEXT</button></div>
+  <div class="glass block hidden" id="sec-slots"><h3>SLOT MANAGER &mdash; per event</h3>
+    <p style="color:var(--mute);font-size:13px;margin:0 0 6px">Max slots = how many registrations to accept (0 or empty = unlimited). Switch an event OFF to stop registrations right now. When slots are full or the event is OFF, users see <b>SLOTS FULL</b> and cannot register.</p>
+    <div id="slst">Loading...</div>
+    <button class="btn b1" id="slsave" style="margin-top:16px">SAVE SLOTS</button>
+    <button class="btn b2" id="slreload" style="margin-top:10px">REFRESH COUNTS</button>
+    <p id="slmsg" style="margin-top:10px"></p></div>
+  <div class="glass block hidden" id="sec-list"><h3>NUCLEAR BOMB &mdash; all registrations</h3>
+    <label class="field" style="display:block"><span>Search (name / ID / college)</span><input type="text" id="srch" placeholder="type to search" autocomplete="off"></label>
+    <button class="btn b2" id="reload" style="margin-top:12px">LOAD / REFRESH LIST</button>
+    <p id="lcount" style="margin-top:12px;color:var(--mute)"></p>
+    <div id="lst"></div>
+    <button class="btn b2" id="delall" style="margin-top:18px;border-color:#ff9aa8;color:#ff9aa8">DELETE ALL (clear test data)</button></div>
+</main>
+<script src="events-data.js"></script>
+<script src="config.js"></script>
+<script>
+var CFG=MR_CONFIG,$=function(i){return document.getElementById(i)};
+if(prompt('Enter admin password')!==CFG.ADMIN_PASS){document.body.innerHTML='<p style="padding:40px;text-align:center">Access denied.</p>';throw 0}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function stats(){if(!CFG.SCRIPT_URL){$('count').textContent='n/a';return}
+  fetch(CFG.SCRIPT_URL+'?action=stats').then(function(r){return r.json()}).then(function(j){$('count').textContent=j.count}).catch(function(){$('count').textContent='err'})}
+$('refresh').onclick=stats;stats();
+var sc=null,scanning=false;try{sc=new Html5Qrcode('reader')}catch(e){}
+function start(){$('res').classList.add('hidden');$('again').classList.add('hidden');
+  if(!sc){$('res').classList.remove('hidden');$('res').textContent='Scanner library did not load (check internet). You can still use the NUCLEAR BOMB tab.';return}
+  if(scanning)return;
+  sc.start({facingMode:'environment'},{fps:10,qrbox:240},function(txt){scanning=false;sc.stop().then(function(){found(txt)})},function(){}).then(function(){scanning=true}).catch(function(e){$('res').classList.remove('hidden');$('res').textContent='Camera error: '+e})}
+function stopCam(){if(sc&&scanning){scanning=false;try{sc.stop()}catch(e){}}}
+function tab(n){$('sec-scan').classList.toggle('hidden',n!==1);$('sec-list').classList.toggle('hidden',n!==2);$('sec-slots').classList.toggle('hidden',n!==3);
+  $('tab1').className='btn sm '+(n===1?'b1':'b2');$('tab2').className='btn sm '+(n===2?'b1':'b2');$('tab3').className='btn sm '+(n===3?'b1':'b2');
+  if(n!==1)stopCam();
+  if(n===2)loadList();else if(n===3)loadSlots();else if($('res').classList.contains('hidden'))start()}
+function needKey(){if(NUKEKEY)return true;var p=prompt('Enter NUCLEAR BOMB password');if(p===null)return false;if(p!==CFG.NUKE_PASS){alert('Wrong password');return false}NUKEKEY=p;return true}
+$('tab1').onclick=function(){tab(1)};$('tab2').onclick=function(){if(needKey())tab(2)};$('tab3').onclick=function(){if(needKey())tab(3)};
+/* ---- SLOT MANAGER ---- */
+var SLOTS={};
+function drawSlots(){var h='';
+  (window.MR_EVENTS||[]).forEach(function(e,i){var s=SLOTS[e.title]||{count:0,limit:0,closed:false,full:false},st=s.closed?'CLOSED (OFF)':(s.full?'SLOTS FULL':'OPEN'),col=s.full?'#ff9aa8':'var(--gold)';
+    h+='<div style="padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>'+esc(e.title)+'</b><span style="color:'+col+';font-weight:700;font-size:12px">'+st+'</span></div>'+
+    '<small style="opacity:.75">Registered: <b>'+s.count+'</b>'+(s.limit?' / '+s.limit+' slots ('+Math.max(0,s.limit-s.count)+' left)':' (no limit)')+'</small>'+
+    '<div style="display:flex;gap:14px;align-items:center;margin-top:10px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:8px;font-size:14px">Max slots <input type="number" min="0" class="sl-lim" data-t="'+esc(e.title)+'" value="'+(s.limit||'')+'" placeholder="0" style="width:80px;padding:8px;border-radius:8px;border:1px solid #ffffff33;background:#ffffff10;color:#fff"></label>'+
+    '<label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer"><input type="checkbox" class="sl-on" data-t="'+esc(e.title)+'"'+(s.closed?'':' checked')+' style="width:22px;height:22px;accent-color:#ff7ac6"> Registration ON</label></div></div>'});
+  $('slst').innerHTML=h||'<p>No events.</p>'}
+function loadSlots(){if(!CFG.SCRIPT_URL){$('slst').textContent='Demo mode - no sheet connected';return}
+  $('slst').textContent='Loading...';$('slmsg').textContent='';
+  fetch(CFG.SCRIPT_URL+'?action=slots').then(function(r){return r.json()}).then(function(j){if(!j.ok){$('slst').innerHTML='<p class="err">'+esc(j.error||'Error')+'</p>';return}SLOTS=j.slots||{};drawSlots()}).catch(function(){$('slst').innerHTML='<p class="err">Could not reach the server. (Did you paste the new Code.gs and deploy a New version?)</p>'})}
+$('slreload').onclick=loadSlots;
+$('slsave').onclick=function(){var o={};
+  document.querySelectorAll('.sl-lim').forEach(function(i){o[i.dataset.t]=o[i.dataset.t]||{};o[i.dataset.t].limit=Math.max(0,parseInt(i.value,10)||0)});
+  document.querySelectorAll('.sl-on').forEach(function(i){o[i.dataset.t]=o[i.dataset.t]||{};o[i.dataset.t].closed=!i.checked});
+  var b=$('slsave');b.disabled=true;b.textContent='SAVING...';$('slmsg').textContent='';
+  api({action:'setslots',slots:o}).then(function(j){b.disabled=false;b.textContent='SAVE SLOTS';
+    if(!j.ok){$('slmsg').innerHTML='<span class="err">'+esc(j.error||'Could not save')+'</span>';return}
+    SLOTS=j.slots||{};drawSlots();$('slmsg').innerHTML='<span style="color:var(--gold)">Saved &#10003; - applies to the registration page immediately.</span>'}).catch(function(){b.disabled=false;b.textContent='SAVE SLOTS';$('slmsg').innerHTML='<span class="err">Network error. Try again.</span>'})};
+/* QR can hold the link (admin.html?id=MRD-XXXX), a bare ID, or the old JSON - all give the ID */
+function idFrom(txt){txt=String(txt||'').trim();var m=txt.match(/[?&]id=([A-Za-z0-9-]+)/);if(m)return m[1].toUpperCase();
+  if(/^MRD-[A-Za-z0-9]{4,10}$/.test(txt))return txt.toUpperCase();
+  try{var d=JSON.parse(txt);if(d&&d.id)return String(d.id).toUpperCase()}catch(e){}return ''}
+function found(txt){var id=idFrom(txt),r=$('res');r.classList.remove('hidden');$('again').classList.remove('hidden');
+  if(!id){r.innerHTML='<p class="err">Not a valid Mridang QR.</p>';return}
+  if(!CFG.SCRIPT_URL){r.innerHTML='<p><b>ID:</b> '+esc(id)+' (demo mode - no sheet connected)</p>';return}
+  r.innerHTML='<p>Checking '+esc(id)+' ...</p>';
+  fetch(CFG.SCRIPT_URL+'?action=find&id='+encodeURIComponent(id)).then(function(x){return x.json()}).then(function(j){
+    if(!j.ok){r.innerHTML='<p class="err">Not found in the sheet. Do not allow entry.</p>';return}
+    r.innerHTML='<h3 style="color:var(--pink)">PARTICIPANT VERIFIED</h3><p><b>ID:</b> '+esc(id)+'</p><p><b>Name:</b> '+esc(j.name)+'</p><p><b>College:</b> '+esc(j.college)+'</p><p><b>Events:</b> '+esc(j.events)+'</p><p><b>Fee:</b> &#8377;'+esc(j.fee)+'</p><div id="ci" style="margin-top:12px"></div>';
+    if(j.checkedIn){$('ci').innerHTML='<p class="err">Already checked in: '+esc(j.checkedIn)+'</p>';return}
+    $('ci').innerHTML='<button class="btn b1" id="mark">MARK CHECKED-IN</button>';
+    $('mark').onclick=function(){$('mark').disabled=true;
+      fetch(CFG.SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'checkin',id:id})}).then(function(x){return x.json()}).then(function(k){
+        $('ci').innerHTML=k.ok?'<p style="color:var(--gold)">Checked in &#10003;</p>':'<p class="err">Could not save check-in. Try again.</p>';stats()}).catch(function(){$('ci').innerHTML='<p class="err">Network error. Try again.</p>'})}
+  }).catch(function(){r.innerHTML='<p class="err">Could not reach the server. Check internet.</p>'})}
+var NUKEKEY='';
+function api(body){body.key=NUKEKEY;return fetch(CFG.SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(x){return x.text()}).then(function(t){try{return JSON.parse(t)}catch(e){return{ok:false,error:'Server did not send data. In Apps Script do Deploy > Manage deployments > Edit > New version > Deploy (access: Anyone).'}}})}
+var ALL=[];
+function drawList(){var q=($('srch').value||'').toLowerCase(),h='',n=0;
+  ALL.slice().reverse().forEach(function(r){var t=(r.name+' '+r.id+' '+r.college+' '+r.cc+' '+r.events).toLowerCase();if(q&&t.indexOf(q)<0)return;n++;
+    h+='<div style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,.12)"><b>'+esc(r.name)+'</b> <span style="opacity:.7">'+esc(r.id)+'</span><br><small><b>College:</b> '+esc(r.college)+'</small><br><small><b>Events:</b> '+esc(r.events)+' &middot; &#8377;'+esc(r.fee)+'</small><br><small>'+(r.checkedIn?'Checked in: '+esc(r.checkedIn):'Not checked in')+'</small><br><button class="btn b2 sm del" data-id="'+esc(r.id)+'" data-name="'+esc(r.name)+'" style="margin-top:8px;border-color:#ff9aa8;color:#ff9aa8">DELETE</button></div>'});
+  $('lst').innerHTML=h||'<p>No registrations.</p>';$('lcount').textContent='Showing '+n+' of '+ALL.length}
+function loadList(){if(!CFG.SCRIPT_URL){$('lst').textContent='Demo mode - no sheet connected';return}
+  $('lst').textContent='Loading...';
+  api({action:'list'}).then(function(j){if(!j.ok){$('lst').innerHTML='<p class="err">'+esc(j.error||'Error')+'</p>';return}ALL=j.rows||[];drawList()}).catch(function(){$('lst').innerHTML='<p class="err">Could not reach the server.</p>'})}
+$('reload').onclick=loadList;$('srch').oninput=drawList;
+$('lst').onclick=function(e){var b=e.target.closest('.del');if(!b)return;var id=b.dataset.id;
+  if(!confirm('Delete '+b.dataset.name+' ('+id+')?\nThis removes them from All Registrations and every event sheet, and cannot be undone.'))return;
+  b.disabled=true;b.textContent='DELETING...';
+  api({action:'delete',id:id}).then(function(j){if(!j.ok){alert(j.error||'Could not delete');b.disabled=false;b.textContent='DELETE';return}ALL=ALL.filter(function(r){return r.id!==id});drawList();stats()}).catch(function(){alert('Network error');b.disabled=false;b.textContent='DELETE'})};
+$('delall').onclick=function(){if(prompt('This deletes EVERY registration from all sheets. Type DELETE to confirm:')!=='DELETE')return;
+  $('delall').disabled=true;$('delall').textContent='DELETING...';
+  api({action:'deleteall'}).then(function(j){alert(j.ok?'All registrations deleted. Event sheets and photos are cleaned in the background (about a minute).':(j.error||'Failed'));$('delall').disabled=false;$('delall').textContent='DELETE ALL (clear test data)';loadList();stats()}).catch(function(){alert('Network error or timeout - refresh the list to check.');$('delall').disabled=false;$('delall').textContent='DELETE ALL (clear test data)'})};
+$('again').onclick=start;
+var q=new URLSearchParams(location.search).get('id');
+if(q){found(q)}else{start()}
+</script>
+<script src="fx.js"></script>
+</body>
+</html>
