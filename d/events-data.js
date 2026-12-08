@@ -664,7 +664,7 @@ window.MR_EVENTS=[
   "team": "2",
   "max": "2",
   "rules": [
-   "Each team:- 6 players",
+   "Each team:- 2 players",
    "No violence on the field",
    "Referees call will be final",
    "College jersey not allowed"
