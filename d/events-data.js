@@ -529,7 +529,7 @@ window.MR_EVENTS=[
   "tag": "Where fashion finds its rhythm.",
   "fee": 300,
   "duration": "8-12 min",
-  "team": "10-15",
+  "team": "8-12",
   "max": "1",
   "rules": [
    "Theme: open",
